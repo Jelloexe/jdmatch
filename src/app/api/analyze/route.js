@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getDb, jobDescriptions, matchAnalyses, resumes, } from "@/db";
 import { AiConfigurationError, runResumeJdAnalysis } from "@/lib/ai/analyze";
 import { PROMPT_VERSION } from "@/lib/ai/prompts";
-import { getNextResumeVersion, refundUserCredit, reserveUserCredit, resolveOrCreateDbUser, } from "@/lib/auth";
+import { getNextResumeVersion, resolveOrCreateDbUser, } from "@/lib/auth";
 import { extractJobDescriptionFromPdfBuffer, extractResumeFromBuffer, normalizeText, ScannedPdfError, sha256, UnsupportedFileError, } from "@/lib/parser/extract";
 import { checkAnalyzeRateLimit, extractClientIdentifier, } from "@/lib/rate-limit";
 import { JdScrapeError, MAX_JD_CHARS, scrapeJobDescriptionFromUrl, } from "@/lib/scraper/jd-scraper";
@@ -11,7 +11,6 @@ import { uploadResumeObject } from "@/lib/storage";
 export const maxDuration = 60;
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function POST(request) {
-    let reservedCreditUserId = null;
     try {
         const hasDatabase = Boolean(process.env.DATABASE_URL);
         const hasR2 = Boolean(process.env.R2_ACCOUNT_ID &&
@@ -123,35 +122,25 @@ export async function POST(request) {
         }
         const jdHash = sha256(jdText.toLowerCase());
         const cacheKey = sha256(`${resumeHash}:${jdHash}:${PROMPT_VERSION}`);
-        // 4. Cache lookup (returns $0 cached result without consuming credits).
+        // 4. Cache lookup (returns $0 cached result for identical resume+JD pairs).
         // Skip cache when explicitly uploading a new resume version so the new file is persisted & re-scored.
         const isExplicitVersionUpload = hasUploadedFile && UUID_REGEX.test(rawVersionGroupId);
-        if (hasDatabase && resolvedUser) {
+        if (hasDatabase && resolvedUser && !isExplicitVersionUpload) {
             const db = getDb();
-            if (!isExplicitVersionUpload) {
-                const cached = await db
-                    .select()
-                    .from(matchAnalyses)
-                    .where(and(eq(matchAnalyses.userId, resolvedUser.user.id), eq(matchAnalyses.cacheKey, cacheKey), eq(matchAnalyses.status, "completed")))
-                    .orderBy(desc(matchAnalyses.createdAt))
-                    .limit(1);
-                if (cached[0]) {
-                    return NextResponse.json({
-                        id: cached[0].id,
-                        cached: true,
-                        persisted: true,
-                        analysis: cached[0],
-                    });
-                }
-            }
-            const reserved = await reserveUserCredit(resolvedUser.user.id);
-            if (!reserved) {
+            const cached = await db
+                .select()
+                .from(matchAnalyses)
+                .where(and(eq(matchAnalyses.userId, resolvedUser.user.id), eq(matchAnalyses.cacheKey, cacheKey), eq(matchAnalyses.status, "completed")))
+                .orderBy(desc(matchAnalyses.createdAt))
+                .limit(1);
+            if (cached[0]) {
                 return NextResponse.json({
-                    error: "You have used all monthly analysis credits on your current plan.",
-                    code: "CREDITS_EXHAUSTED",
-                }, { status: 402 });
+                    id: cached[0].id,
+                    cached: true,
+                    persisted: true,
+                    analysis: cached[0],
+                });
             }
-            reservedCreditUserId = resolvedUser.user.id;
         }
         // 5. Run hybrid AI evaluation engine
         const result = await runResumeJdAnalysis({
@@ -248,8 +237,6 @@ export async function POST(request) {
                 latencyMs: result.meta.latencyMs,
             })
                 .returning();
-            // Credit was already atomically reserved prior to running the LLM
-            reservedCreditUserId = null;
             return NextResponse.json({
                 id: savedAnalysis.id,
                 cached: false,
@@ -296,11 +283,6 @@ export async function POST(request) {
         });
     }
     catch (error) {
-        if (reservedCreditUserId) {
-            await refundUserCredit(reservedCreditUserId).catch((refundErr) => {
-                console.error("[POST /api/analyze] Failed to refund credit:", refundErr);
-            });
-        }
         if (error instanceof ScannedPdfError) {
             return NextResponse.json({
                 error: error.message,

@@ -11,10 +11,9 @@ export async function GET() {
             user: null,
             stats: {
                 avgMatchScore: 0,
+                bestMatchScore: null,
                 totalAnalyses: 0,
                 totalResumes: 0,
-                monthlyCredits: 5,
-                planTier: "free",
             },
             analyses: [],
             resumeGroups: [],
@@ -73,6 +72,7 @@ export async function GET() {
         ? Math.round(completedScores.reduce((sum, s) => sum + s, 0) /
             completedScores.length)
         : 0;
+    const bestMatchScore = completedScores.length > 0 ? Math.max(...completedScores) : null;
     // Map best/latest score per resumeId
     const scoreByResumeId = new Map();
     for (const analysis of recentAnalyses) {
@@ -116,15 +116,13 @@ export async function GET() {
         user: {
             fullName: user.fullName,
             email: user.email,
-            planTier: user.planTier,
-            monthlyCredits: user.monthlyCredits,
+            createdAt: user.createdAt.toISOString(),
         },
         stats: {
             avgMatchScore,
+            bestMatchScore,
             totalAnalyses: recentAnalyses.length,
             totalResumes: userResumes.length,
-            monthlyCredits: user.monthlyCredits,
-            planTier: user.planTier,
         },
         analyses: recentAnalyses.map((a) => ({
             ...a,

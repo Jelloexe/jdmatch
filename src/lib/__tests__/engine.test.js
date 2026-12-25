@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { detectPromptInjection, sanitizeForXmlDelimiter, } from "@/lib/ai/prompts";
 import { aggregateAndValidateAnalysis, cosineSimilarity, isBulletGroundedInResume, } from "@/lib/ai/scoring";
-import { getPlanMonthlyCreditAllowance } from "@/lib/auth";
 import { analyzeAtsHeuristics, computeDeterministicAtsScore, generateDeterministicAtsAudit, } from "@/lib/parser/ats-heuristics";
 import { isPrivateOrReservedIp, JdScrapeError, scrapeJobDescriptionFromUrl, validateSafeJobUrl, } from "@/lib/scraper/jd-scraper";
 import { checkInMemoryRateLimit, clearInMemoryRateLimits, } from "@/lib/rate-limit";
@@ -184,11 +183,5 @@ describe("Sliding-Window Rate Limiter", () => {
         // After 60s window expires, requests are permitted again
         const allowedAgain = checkInMemoryRateLimit("user:1", 2, 60_000, t0 + 61_000);
         expect(allowedAgain.success).toBe(true);
-    });
-});
-describe("Plan Credit Allowances", () => {
-    it("returns expected monthly credit allowances per plan tier", () => {
-        expect(getPlanMonthlyCreditAllowance("free")).toBe(5);
-        expect(getPlanMonthlyCreditAllowance("pro")).toBe(100);
     });
 });

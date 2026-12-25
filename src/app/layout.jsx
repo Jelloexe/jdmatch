@@ -1,26 +1,47 @@
 import { Suspense } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import "./globals.css";
+
 const geistSans = Geist({
-    variable: "--font-geist-sans",
-    subsets: ["latin"],
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
 });
+
 const geistMono = Geist_Mono({
-    variable: "--font-geist-mono",
-    subsets: ["latin"],
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
 });
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+});
+
 export const metadata = {
-    title: "JDMatch — AI Resume & Job-Description Matcher",
-    description: "Optimize your resume against any job description with ATS gap analysis, skill matrices, and STAR/XYZ bullet rewrites.",
+  title: "JDMatch — Precision Resume & Job-Description Matcher",
+  description:
+    "Tailor your resume to any job description with ATS gap analysis, weighted skill matrices, and zero-fabrication STAR/XYZ bullet rewrites.",
 };
-export default function RootLayout({ children, }) {
-    return (<html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-slate-50/50 text-slate-950 dark:bg-slate-950 dark:text-slate-50">
-        <Suspense fallback={<header className="h-14 border-b border-slate-200/80 bg-white/85 dark:border-slate-800/80 dark:bg-slate-950/85"/>}>
+
+export default function RootLayout({ children }) {
+  return (
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
+    >
+      <body className="studio-canvas min-h-full flex flex-col bg-zinc-50 text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50">
+        <Suspense
+          fallback={
+            <header className="h-16 border-b border-zinc-200/70 bg-white/75 backdrop-blur-xl dark:border-zinc-800/70 dark:bg-zinc-950/75" />
+          }
+        >
           <Navbar />
         </Suspense>
         {children}
       </body>
-    </html>);
+    </html>
+  );
 }

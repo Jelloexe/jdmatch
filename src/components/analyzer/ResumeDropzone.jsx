@@ -47,16 +47,16 @@ export function ResumeDropzone({ file, onFileChange, disabled, }) {
             e.currentTarget.value = "";
         }}/>
 
-      {file ? (<div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+      {file ? (<div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200/90 bg-emerald-50/70 p-4 shadow-2xs transition-all dark:border-emerald-800/60 dark:bg-emerald-950/30">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/20 dark:bg-emerald-500/20 dark:text-emerald-300">
               <FileText className="h-5 w-5"/>
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+              <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 {file.name}
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
                 {formatBytes(file.size)} • Ready for ATS extraction
               </p>
             </div>
@@ -65,7 +65,7 @@ export function ResumeDropzone({ file, onFileChange, disabled, }) {
                 onFileChange(null);
                 if (inputRef.current)
                     inputRef.current.value = "";
-            }} aria-label="Remove resume file" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100">
+            }} aria-label="Remove resume file" className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-200/70 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
             <X className="h-4 w-4"/>
           </button>
         </div>) : (<div role="button" tabIndex={0} onClick={() => !disabled && inputRef.current?.click()} onKeyDown={(e) => {
@@ -77,16 +77,16 @@ export function ResumeDropzone({ file, onFileChange, disabled, }) {
                 e.preventDefault();
                 if (!disabled)
                     setIsDragging(true);
-            }} onDragLeave={() => setIsDragging(false)} onDrop={handleDrop} className={cn("flex min-h-[210px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors", isDragging
-                ? "border-slate-900 bg-slate-100/80 dark:border-slate-100 dark:bg-slate-900"
-                : "border-slate-300 bg-slate-50/50 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/40 dark:hover:border-slate-600", disabled && "cursor-not-allowed opacity-60")}>
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-200/70 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-            <UploadCloud className="h-6 w-6"/>
+            }} onDragLeave={() => setIsDragging(false)} onDrop={handleDrop} className={cn("group flex min-h-[216px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-6 text-center transition-all duration-200", isDragging
+                ? "border-indigo-500 bg-indigo-50/70 ring-4 ring-indigo-500/10 dark:border-indigo-400 dark:bg-indigo-950/30"
+                : "border-zinc-300/90 bg-zinc-50/60 hover:border-indigo-400/80 hover:bg-indigo-50/30 dark:border-zinc-700/80 dark:bg-zinc-900/40 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-950/20", disabled && "cursor-not-allowed opacity-60")}>
+          <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-200/80 bg-white text-zinc-700 shadow-xs transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-indigo-200 group-hover:text-indigo-600 dark:border-zinc-700/80 dark:bg-zinc-800/80 dark:text-zinc-300 dark:group-hover:border-indigo-500/40 dark:group-hover:text-indigo-400">
+            <UploadCloud className="h-5 w-5"/>
           </div>
-          <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             Drop your resume here, or click to browse
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
             PDF or DOCX • Max 5 MB • Up to 6 pages
           </p>
         </div>)}

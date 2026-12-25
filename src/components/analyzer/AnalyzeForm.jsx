@@ -160,15 +160,20 @@ export function AnalyzeForm() {
             setIsSubmitting(false);
         }
     };
-    return (<form onSubmit={handleSubmit} className="space-y-6">
+    return (<form onSubmit={handleSubmit} className="animate-fade-up delay-1 space-y-6">
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader className="pb-4">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white dark:bg-slate-100 dark:text-slate-900">
-                1
+            <CardTitle className="flex items-center justify-between text-base">
+              <span className="flex items-center gap-2.5">
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-600/10 font-mono text-xs font-bold text-indigo-700 ring-1 ring-indigo-600/20 dark:bg-indigo-500/20 dark:text-indigo-300 dark:ring-indigo-400/25">
+                  01
+                </span>
+                <span>Upload Your Resume</span>
               </span>
-              Upload Your Resume
+              <span className="font-mono text-[11px] font-normal text-zinc-400">
+                PDF / DOCX
+              </span>
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -221,11 +226,16 @@ export function AnalyzeForm() {
 
         <Card>
           <CardHeader className="pb-4">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white dark:bg-slate-100 dark:text-slate-900">
-                2
+            <CardTitle className="flex items-center justify-between text-base">
+              <span className="flex items-center gap-2.5">
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-600/10 font-mono text-xs font-bold text-indigo-700 ring-1 ring-indigo-600/20 dark:bg-indigo-500/20 dark:text-indigo-300 dark:ring-indigo-400/25">
+                  02
+                </span>
+                <span>Target Job Description</span>
               </span>
-              Target Job Description
+              <span className="font-mono text-[11px] font-normal text-zinc-400">
+                TEXT / PDF / URL
+              </span>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -260,14 +270,14 @@ export function AnalyzeForm() {
 
       <AnalysisProgressStepper active={isSubmitting}/>
 
-      <div className="flex items-center justify-center">
-        <Button type="submit" size="lg" disabled={!canSubmit} className="w-full sm:w-auto sm:min-w-[220px]">
+      <div className="flex items-center justify-center pt-1">
+        <Button type="submit" variant="accent" size="lg" disabled={!canSubmit} className="group w-full sm:w-auto sm:min-w-[240px]">
           {isSubmitting ? (<>
               <Loader2 className="h-4 w-4 animate-spin"/>
               Analyzing Match...
             </>) : (<>
               Analyze Match
-              <ArrowRight className="h-4 w-4"/>
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"/>
             </>)}
         </Button>
       </div>
